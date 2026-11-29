@@ -1,0 +1,37 @@
+
+name: Tao EXE Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Giai nen ZIP
+        shell: pwsh
+        run: |
+          Expand-Archive -Path "PhongThiNghiem_EXE_Windows.zip" -DestinationPath "build-src" -Force
+
+      - name: Cai thu vien
+        run: npm install
+        working-directory: build-src/PhongThiNghiem_EXE
+
+      - name: Tao file EXE
+        run: npm run dist:win
+        working-directory: build-src/PhongThiNghiem_EXE
+
+      - name: Tai file EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phong-Thi-Nghiem-Windows-EXE
+          path: build-src/PhongThiNghiem_EXE/dist/*.exe
+          if-no-files-found: error
